@@ -1,0 +1,13 @@
+//
+// Created by anton on 14/11/2026.
+//
+
+#ifndef GROUP10_PROJECT_EE2010_MAINTENANCE_H
+#define GROUP10_PROJECT_EE2010_MAINTENANCE_H
+
+
+class Maintenance {
+};
+
+
+#endif //GROUP10_PROJECT_EE2010_MAINTENANCE_H
