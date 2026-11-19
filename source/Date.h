@@ -24,7 +24,7 @@ public:
 
 
 private:
-    int dat;
+    int day;
     int month;
     int year;
 
