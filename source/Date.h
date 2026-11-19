@@ -17,10 +17,28 @@ public:
     int GetMonth() const;
     int GetYear() const;
 
+    //this returns true if the date is earlier than all the other dates
+    bool isBefore(const Date& date) const;
+    //basically just formats the code in ''DD/MM/YYY'
+    std::string toString() const;
+
+
+private:
+    int dat;
+    int month;
+    int year;
+
+    //extra realism i added leap year checkers
+    int daysInMonth(int month, int year) const;
+
+
+
+
 
 
 
 };
+
 
 
 
