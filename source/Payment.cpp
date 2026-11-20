@@ -2,6 +2,7 @@
 // Created by anton on 14/11/2026.
 //
 #include "Payment.h"
+#include <cmath> //provides std::isfinite
 
 //Constructor: sets up the payment details when a child object is created
 Payment::Payment(double amount, const std::string& paymentMethod,
@@ -32,3 +33,12 @@ void Payment::cancelPayment() {
       }
 }//this does not refund a successful payment
 
+//checks that  the amount is valid for a paid purchase
+bool Payment::isValidAmount()const {
+      //reject infinity, not a number, zero, and negative amounts
+      return std::isfinite(amount) && amount > 0.0;
+}
+//returns the amount of customer needs to pay in pounds
+double Payment::getAmount()const {
+      return amount;
+}
