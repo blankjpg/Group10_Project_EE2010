@@ -11,6 +11,16 @@ class CashPayment : public Payment{
 private:
 //total cash inserted by the customer in pounds
     double amountInserted;
+
+public:
+    //sets up the amount due, cash inserted and transaction ID
+    CashPayment(double amount, double amountInserted, int transactionID);
+
+//checks whether the cash payment can succeed
+    bool processPayment() override;
+
+    //returns the change due after a successful payment
+    double calculateChange() const;
 };
 
 
