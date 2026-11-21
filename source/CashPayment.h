@@ -4,9 +4,13 @@
 
 #ifndef GROUP10_PROJECT_EE2010_CASHPAYMENT_H
 #define GROUP10_PROJECT_EE2010_CASHPAYMENT_H
+#include "Payment.h"//this includes the parent payment class
 
-
-class CashPayment {
+//child class for cash payment
+class CashPayment : public Payment{
+private:
+//total cash inserted by the customer in pounds
+    double amountInserted;
 };
 
 
