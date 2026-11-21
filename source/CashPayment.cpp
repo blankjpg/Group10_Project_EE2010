@@ -8,6 +8,6 @@
 CashPayment::CashPayment(double amount, double amountInserted, int transactionID)
 
 :Payment(amount, "cash", transactionID),//calls the parent constructor
-amountInserted(amountInserted) { //stores the cash inserted
+amountInserted(amountInserted) { //stores the cash  inserted
 
 }
