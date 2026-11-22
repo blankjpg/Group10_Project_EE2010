@@ -8,7 +8,7 @@
 CardPayment::CardPayment(double amount, const std::string& cardLastFour, int transactionID)
     :Payment(amount, "card", transactionID), cardLastFour(cardLastFour) {
 }
-//card payment processing is being implemented
+//processes a simulated card payment
 bool CardPayment::processPayment() {
   //A cancelled payment cannot be processed
     if (isCancelled()) {
@@ -22,6 +22,18 @@ bool CardPayment::processPayment() {
     if (!isValidAmount()) {
         return false;
     }
+  //the stored card details must contain exactly four characters
+    if (cardLastFour.length() != 4) {
+        return false;
+    }
+  //checks that every character is a digit from 0 to 9
+    for (char digit : cardLastFour) {
+        if (digit < '0' || digit > '9') {
+            return false;
+        }
+    }
+    //simulate approval after the checks; no bank is contacted
+    setStatus("successful");
+    return true;
 
-    return false;
 }
