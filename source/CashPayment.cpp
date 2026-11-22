@@ -45,3 +45,14 @@ if (insertedPence < amountDuePence) {
     return true;
 
 }
+//returns the change due in pounds after a successful payment
+double CashPayment::calculateChange() const {
+//no change is due before the payment succeeds
+    if (!isSuccessful()) {
+        return 0.0;
+    }
+//calculate using rounded pence then convert back to pounds
+    const double insertedPence = std::round(amountInserted * 100.0);
+    const double amountDuePence = std::round(getAmount() * 100.0);
+    return(insertedPence - amountDuePence) / 100.0;
+}
