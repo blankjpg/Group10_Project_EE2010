@@ -9,7 +9,7 @@ ApplePayPayment::ApplePayPayment(double amount, const std::string& paymentToken,
     : Payment(amount, "Apple Pay", transactionID), paymentToken(paymentToken) {
 
 }
-//apple pay payment processing is being implemented
+//processes a simulated apple pay payment
 bool ApplePayPayment::processPayment() {
 
     //a cancelled payment cannot be processed
@@ -24,5 +24,11 @@ bool ApplePayPayment::processPayment() {
     if (!isValidAmount()) {
         return false;
     }
-    return false;
+    //rejects a missing simulation token
+    if (paymentToken.empty()) {
+        return false;
+    }
+//marks the simulated payment as successful
+    setStatus("successful");
+    return true;
 }
