@@ -28,9 +28,9 @@ public:
     void setStockQuantity(int newStock);
 
     bool isExpired(Date today) const;      //shows true if expiry date is before today
-    void applyDiscount(double percent);    //for xample  20 = 20% off
-    bool isValidPrice() const;             //woul be true if price > 0
-    bool isValidStock() const;             //would betrue if stock >= 0
+
+    bool isValidPrice() const;
+    bool isValidStock() const;
 
 private:
     int productID;

@@ -33,3 +33,28 @@ Date Product::getExpiryDate() const { return expiryDate; }
 vector<string> Product::getAllergens() const { return allergens; }
 vector<string> Product::getDietaryTags() const { return dietaryTags; }
 int Product::getStockQuantity() const { return stockQuantity; }
+
+
+//SETTERS!!
+void Product::setPrice(double newPrice) {
+    if (newPrice <= 0) {
+        throw invalid_argument("Price must be greater than 0");
+    }
+    price = newPrice;//updates the price everytime cant be 0
+}
+
+void Product::setStockQuantity(int newStock) {
+    if (newStock < 0) {
+        throw invalid_argument("Stock cannot be negative");
+    }
+    stockQuantity = newStock;//updates the stock level, but its not allowed to be negative, can be sold out (0)
+}
+
+bool Product::isExpired(Date today) const {
+    return expiryDate.isBefore(today);//returns true if the expirey date is before today
+}
+
+
+
+bool Product::isValidPrice() const { return price > 0; }
+bool Product::isValidStock() const { return stockQuantity >= 0; }
