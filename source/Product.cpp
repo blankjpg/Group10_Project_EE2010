@@ -38,14 +38,14 @@ int Product::getStockQuantity() const { return stockQuantity; }
 //SETTERS!!
 void Product::setPrice(double newPrice) {
     if (newPrice <= 0) {
-        throw invalid_argument("Price must be greater than 0");
+        throw invalid_argument("price must be greater than 0");
     }
     price = newPrice;//updates the price everytime cant be 0
 }
 
 void Product::setStockQuantity(int newStock) {
     if (newStock < 0) {
-        throw invalid_argument("Stock cannot be negative");
+        throw invalid_argument("stock cannot be negative");
     }
     stockQuantity = newStock;//updates the stock level, but its not allowed to be negative, can be sold out (0)
 }
