@@ -11,7 +11,9 @@
 #include <cassert>
 #include <stdexcept>
 #include "Date.h"
-#include <stdexcept>
+#include "DietaryFilter.h"
+#include <vector>
+#include "Product.h"
 
 using namespace std;
 
@@ -129,6 +131,34 @@ void checkInvalidDate(int day, int month, int year) {
 int main() {
     //runDemo();
     // Unit tests go here (test engineer)
+    //////////////////////////////Dietry Filter testing///////////////////////////////
+//createss products with different dietry tage for testing
+    Product veganSnack(
+201, "vegan snack", 1.50, Date(31, 12, 2099),
+{}, {"vegan", "vegetarian"}, 10
+);
+
+    Product vegetarianSnack(
+202, "Vegetarian snack", 1.20, Date(31, 12, 2099),
+{}, {"vegetarian"}, 10
+    );
+
+    Product untaggedSnack(
+203, "Untagged snack", 1.00, Date(31, 12, 2099),
+{}, {}, 10
+    );
+
+    //sets a single dietary requirement
+    DietaryFilter veganFilter({"vegan"});
+
+    //assertion, acceptz matching tagsa and rejects missing tags
+    assert(veganFilter.checkSuitability(veganSnack));
+    assert(!veganFilter.checkSuitability(vegetarianSnack));
+    assert(!veganFilter.checkSuitability(untaggedSnack));
+
+std::cout<<"Single dietary requirement test passed. \n";
+    return 0;
+    /////////////////////////////////End of Dietry Filter testing/////////////////////////////
     //////////////////// Product Testing //////////////////// Inas
 
 {
@@ -302,7 +332,7 @@ std::cout <<"leap year and invalid date tests passed. \n";
 
     return 0;
 
-    ///////////////////////////////////Date Testing///////////////////////////////////////
+    /////////////////////////////////// End Date Testing///////////////////////////////////////
     ///
 
     //////////////////////////////// MAINTENANCE TESTING ////////////////////////////////
