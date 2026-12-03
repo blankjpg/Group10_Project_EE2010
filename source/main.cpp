@@ -157,7 +157,90 @@ int main() {
     assert(!veganFilter.checkSuitability(untaggedSnack));
 
 std::cout<<"Single dietary requirement test passed. \n";
+
+      //////////////////// Vending Machine Testing ////////////////////
+
+{
+    VendingMachine machine;
+
+    Product product(101, "Oat Bar", 1.50,
+                    Date(15, 12, 2026),
+                    {"nuts"}, {"vegetarian"}, 5);
+
+    Product product2(102, "Drink", 1.00,
+                     Date(15, 12, 2026), {}, {}, 0);
+
+    // Test 1: Check inventory
+    machine.getInventory().addProduct(product);
+    machine.getInventory().addProduct(product2);
+    assert(machine.getInventory().checkStock(101) == 5);
+
+    // Test 2: No product selected
+    assert(machine.getSelectedProduct().has_value() == false);
+    assert(machine.canDispense() == false);
+
+    // Test 3: Select an invalid product
+    assert(machine.selectProduct(999) == false);
+
+    // Test 4: Select an out of stock product
+    assert(machine.selectProduct(102) == false);
+
+    // Test 5: Payment without selecting a product
+    CashPayment payment(1.50, 2.00, 1001);
+    assert(machine.makePayment(payment) == false);
+
+    // Test 6: Select an available product
+    assert(machine.selectProduct(101) == true);
+    assert(machine.getSelectedProduct().has_value() == true);
+    assert(machine.getSelectedProduct().value().getProductID() == 101);
+
+    // Test 7: Cannot dispense before payment
+    assert(machine.canDispense() == false);
+    machine.dispenseProduct();
+    assert(machine.getInventory().checkStock(101) == 5);
+
+    // Test 8: Insufficient payment
+    CashPayment failedPayment(1.50, 1.00, 1002);
+    assert(machine.makePayment(failedPayment) == false);
+    assert(machine.canDispense() == false);
+
+    // Test 9: Successful payment
+    CashPayment successfulPayment(1.50, 2.00, 1003);
+    assert(machine.makePayment(successfulPayment) == true);
+    assert(machine.canDispense() == true);
+
+    //Test 10: Dispense product
+    machine.dispenseProduct();
+    assert(machine.getInventory().checkStock(101) == 4);
+    assert(machine.getSelectedProduct().has_value() == false);
+    assert(machine.canDispense() == false);
+
+    // Test 11:Cancel transaction
+    machine.selectProduct(101);
+    machine.cancelTransaction();
+    assert(machine.getSelectedProduct().has_value() == false);
+    assert(machine.canDispense() == false);
+    assert(machine.getInventory().checkStock(101) == 4);
+
+    // Test 12:Reset transaction
+    machine.selectProduct(101);
+    CashPayment resetPayment(1.50, 2.00, 1004);
+    machine.makePayment(resetPayment);
+    machine.resetTransaction();
+
+    assert(machine.getSelectedProduct().has_value() == false);
+    assert(machine.canDispense() == false);
+    assert(machine.getInventory().checkStock(101) == 4);
+
+    cout << "All Vending Machine tests passed" << endl;
+}
+
+////////////////// End Vending Machine Testing ////////////////// Inas
     return 0;
+
+
+
+
     /////////////////////////////////End of Dietry Filter testing/////////////////////////////
     //////////////////// Product Testing //////////////////// Inas
 
