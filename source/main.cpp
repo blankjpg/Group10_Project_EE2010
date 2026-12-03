@@ -11,6 +11,7 @@
 #include <cassert>
 #include <stdexcept>
 #include "Date.h"
+#include <stdexcept>
 
 using namespace std;
 
@@ -109,6 +110,22 @@ void runDemo() {
     cout << "Goodbyeee!" << endl;
 }
 
+////////////////////////////////////date testing/////////////////////////////////////////////
+//checks that an invalid date throws the expected exception
+void checkInvalidDate(int day, int month, int year) {
+    bool exceptionThrown = false;
+
+    //tries to create a date that should be rejected
+    try {
+        Date invalidDate(day, month, year);
+    }
+    //exception handling: catches the expected invalid date error
+    catch (const std::invalid_argument&) {
+        exceptionThrown = true;
+    }
+//assertion: checks that the expected exception was thrown
+    assert(exceptionThrown);
+}
 int main() {
     runDemo();
     // Unit tests go here (test engineer)
@@ -147,6 +164,40 @@ std:: cout << "Date formatting test passed.\n";
     assert(!Date(15, 6, 2026).isBefore(Date(14, 6, 2026)));
 
 std::cout << "Date comparison test passed.\n";
+
+//checks a valid leap day
+    Date leapDay(29, 2, 2024);
+    assert(leapDay.getDay() == 29);
+
+    //a century divisible by 400 is a leap year
+    Date centuryLeapDay(29, 2, 2000);
+    assert(centuryLeapDay.getDay() == 29);
+
+    //checks valid dates at the end of a month
+    Date aprilEnd(30, 4, 2026);
+    assert(aprilEnd.getDay() == 30);
+
+    Date februaryEnd(28, 2, 2025);
+    assert(februaryEnd.getDay() == 28);
+
+    //checks invalid days and months lenghts
+    checkInvalidDate(0, 1, 2026);
+    checkInvalidDate(-1, 1, 2026);
+    checkInvalidDate(32, 1, 2026);
+    checkInvalidDate(31, 4, 2026);
+    checkInvalidDate(30, 2, 2024);
+
+//checks that non leap years reject 29 february
+    checkInvalidDate(29, 2, 2025);
+    checkInvalidDate(29, 2, 1900);
+
+//checks invalid months and years
+    checkInvalidDate(1, 0, 2026);
+    checkInvalidDate(1, 13, 2026);
+    checkInvalidDate(1, 1, 0);
+    checkInvalidDate(1, 1, -1);
+
+std::cout <<"leap year and invalid date tests passed. \n";
 
     return 0;
 
