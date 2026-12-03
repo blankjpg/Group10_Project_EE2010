@@ -123,6 +123,17 @@ Date date(15, 6, 2026);
 
     std::cout << "Constructor and getter test passed. \n";
 
+    //checks that singke digit days and months have leading zeros
+Date formattedDate(5, 3, 2026);
+    assert(formattedDate.toString() == "05/03/2026");
+
+    //checks formatting when the day and month have two digits
+    Date decemberDate(15, 12, 2026);
+    assert(decemberDate.toString() == "15/12/2026");
+
+std:: cout << "Date formatting test passed.\n";
+
+
     return 0;
 
 
