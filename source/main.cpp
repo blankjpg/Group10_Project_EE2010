@@ -7,6 +7,9 @@
 #include "CardPayment.h"
 #include "CashPayment.h"
 #include "ApplePayPayment.h"
+#include "Maintenance.h"
+#include <cassert>
+#include <stdexcept>
 using namespace std;
 
 // Keeps asking until the user types a number
@@ -117,4 +120,68 @@ int main() {
 
 
     ///////////////////////////////////Date Testing///////////////////////////////////////
+
+    //////////////////////////////// MAINTENANCE TESTING ////////////////////////////////
+    // inas maintenance test
+    Inventory inventory;
+
+    Product product1(101, "Oat Bar", 1.50, Date(31, 12, 2099),
+                     {"nuts"}, {"vegetarian"}, 5);
+
+    inventory.addProduct(product1);
+
+    Maintenance maintenance(1, inventory);
+
+    // Test 1: Check maintenance ID
+    assert(maintenance.getMaintenanceID() == 1);
+
+    // Test 2: Restock product
+    maintenance.restockProduct(101, 10);
+    assert(inventory.checkStock(101) == 15);
+
+    // Test 3: Restock another product
+    Product product2(102, "Gummies", 1.20, Date(31, 12, 2099),
+                     {}, {"vegetarian"}, 8);
+
+    inventory.addProduct(product2);
+
+    maintenance.restockProduct(101, 5);
+    assert(inventory.checkStock(101) == 20);
+    assert(inventory.checkStock(102) == 8);
+
+    // Test 4: Zero quantity should throw an exception
+    bool zeroCaught = false;
+
+    try {
+        maintenance.restockProduct(101, 0);
+    }
+    catch (const invalid_argument&) {
+        zeroCaught = true;
+    }
+
+    assert(zeroCaught);
+
+    // Test 5: Negative quantity should throw an exception
+    bool negativeCaught = false;
+
+    try {
+        maintenance.restockProduct(101, -5);
+    }
+    catch (const invalid_argument&) {
+        negativeCaught = true;
+    }
+
+    assert(negativeCaught);
+
+    // Test 6: All products have stock
+    assert(maintenance.checkMachineStatus() == true);
+
+    // Test 7: One product is out of stock
+    inventory.updateStock(102, 0);
+    assert(maintenance.checkMachineStatus() == false);
+
+    return 0;
+
+    //////////////////////////////// END MAINTENANCE TESTING ////////////////////////////////
+
 }
