@@ -10,6 +10,8 @@
 #include "Maintenance.h"
 #include <cassert>
 #include <stdexcept>
+#include "Date.h"
+
 using namespace std;
 
 // Keeps asking until the user types a number
@@ -111,7 +113,17 @@ int main() {
     runDemo();
     // Unit tests go here (test engineer)
     ////////////////////////////////////Date Testing///////////////////////////////////////
+//creates a valid date for testing
+Date date(15, 6, 2026);
 
+    //assertion, checks that the constructor stores the correct values
+    assert(date.getDay() == 15);
+    assert(date.getMonth() == 6);
+    assert(date.getYear() == 2026);
+
+    std::cout << "Constructor and getter test passed. \n";
+
+    return 0;
 
 
 
