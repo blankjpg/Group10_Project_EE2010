@@ -133,14 +133,22 @@ Date formattedDate(5, 3, 2026);
 
 std:: cout << "Date formatting test passed.\n";
 
+//checks earlier dates across different years, months and days
+    assert(Date(31, 12, 2025).isBefore(Date(1, 1, 2026)));
+    assert(Date(30, 4, 2026).isBefore(Date(1, 5, 2026)));
+    assert(Date(14, 6, 2026).isBefore(Date(15, 6, 2026)));
+
+    //checks that equal dates are not considered earlier
+    assert(!Date(15, 6, 2026).isBefore(Date(15, 6, 2026)));
+
+//checks that later dates are not considered earlier
+    assert(!Date(1, 1, 2027).isBefore(Date(31, 12, 2026)));
+    assert(!Date(1, 5, 2026).isBefore(Date(30, 4, 2026)));
+    assert(!Date(15, 6, 2026).isBefore(Date(14, 6, 2026)));
+
+std::cout << "Date comparison test passed.\n";
 
     return 0;
-
-
-
-
-
-
 
     ///////////////////////////////////Date Testing///////////////////////////////////////
 
