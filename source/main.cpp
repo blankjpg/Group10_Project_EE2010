@@ -127,8 +127,109 @@ void checkInvalidDate(int day, int month, int year) {
     assert(exceptionThrown);
 }
 int main() {
-    runDemo();
+    //runDemo();
     // Unit tests go here (test engineer)
+    //////////////////// Product Testing //////////////////// Inas
+
+{
+    Product product(101, "Oat Bar", 1.50,
+                    Date(15, 12, 2026),
+                    {"nuts"}, {"vegetarian"}, 5);
+
+    // Test 1: Product ID
+    assert(product.getProductID() == 101);
+
+    // Test 2: Product name
+    assert(product.getName() == "Oat Bar");
+
+    // Test 3: Product price
+    assert(product.getPrice() == 1.50);
+
+    // Test 4: Expiry date
+    assert(!product.getExpiryDate().isBefore(Date(15, 12, 2026)));
+    assert(!Date(15, 12, 2026).isBefore(product.getExpiryDate()));
+
+    // Test 5: Allergens
+    assert(product.getAllergens() == vector<string>{"nuts"});
+
+    // Test 6: Dietary tags
+    assert(product.getDietaryTags() == vector<string>{"vegetarian"});
+
+    // Test 7: Stock quantity
+    assert(product.getStockQuantity() == 5);
+
+    // Test 8: Update price
+    product.setPrice(2.50);
+    assert(product.getPrice() == 2.50);
+
+    // Test 9: Update stock quantity
+    product.setStockQuantity(10);
+    assert(product.getStockQuantity() == 10);
+
+    // Test 10: Expiry status
+    assert(product.isExpired(Date(16, 12, 2026)) == true);
+    assert(product.isExpired(Date(14, 12, 2026)) == false);
+    assert(product.isExpired(Date(15, 12, 2026)) == false);
+
+    // Test 11: Valid price
+    assert(product.isValidPrice() == true);
+
+    // Test 12: Valid stock
+    assert(product.isValidStock() == true);
+
+    // Test 13: Zero stock
+    product.setStockQuantity(0);
+    assert(product.getStockQuantity() == 0);
+    assert(product.isValidStock() == true);
+
+    // Test 14: Invalid price
+    bool invalidPriceCaught = false;
+    try {
+        product.setPrice(0);
+    }
+    catch (const invalid_argument&) {
+        invalidPriceCaught = true;
+    }
+    assert(invalidPriceCaught);
+    assert(product.getPrice() == 2.50);
+
+    // Test 15: Invalid stock
+    bool invalidStockCaught = false;
+    try {
+        product.setStockQuantity(-5);
+    }
+    catch (const invalid_argument&) {
+        invalidStockCaught = true;
+    }
+    assert(invalidStockCaught);
+    assert(product.getStockQuantity() == 0);
+
+    // Test 16: Constructor with invalid price
+    bool constructorPriceCaught = false;
+    try {
+        Product invalidProduct(102, "Drink", -1.00,
+                               Date(15, 12, 2026), {}, {}, 5);
+    }
+    catch (const invalid_argument&) {
+        constructorPriceCaught = true;
+    }
+    assert(constructorPriceCaught);
+
+    // Test 17: Constructor with negative stock
+    bool constructorStockCaught = false;
+    try {
+        Product invalidProduct(103, "Drink", 1.00,
+                               Date(15, 12, 2026), {}, {}, -5);
+    }
+    catch (const invalid_argument&) {
+        constructorStockCaught = true;
+    }
+    assert(constructorStockCaught);
+
+    cout << "All Product tests passed!" << endl;
+}
+
+////////////////// End Product Testing //////////////////
     ////////////////////////////////////Date Testing///////////////////////////////////////
 //creates a valid date for testing
 Date date(15, 6, 2026);
@@ -202,6 +303,7 @@ std::cout <<"leap year and invalid date tests passed. \n";
     return 0;
 
     ///////////////////////////////////Date Testing///////////////////////////////////////
+    ///
 
     //////////////////////////////// MAINTENANCE TESTING ////////////////////////////////
     // inas maintenance test
