@@ -36,10 +36,11 @@ void showWelcome() {
     cout << "==========================================" << endl;
     cout << "        WELCOME TO THE SNACK MACHINE       " << endl;
     cout << "==========================================" << endl;
-    cout << "  1. Tell us about any allergies" << endl;
-    cout << "  2. Pick a product by its number" << endl;
-    cout << "  3. Pay by card, cash or Apple Pay" << endl;
-    cout << "  Type 0 at the menu to quit" << endl;
+    cout << "  1. tell us about any allergies" << endl;
+    cout<<"2.tell us about any dietry requirements"<< endl;
+    cout << "  3. pick a product by its number" << endl;
+    cout << "  3.pay by card, cash or Apple Pay" << endl;
+    cout << "  type 0 at the menu to quit" << endl;
     cout << "==========================================" << endl << endl;
 }
 
@@ -57,7 +58,7 @@ void runDemo() {
 
     //ask about allergies once at the start
     string allergy;
-    cout << "Enter an allergy (or 'none'): ";
+    cout << "enter an allergy (or 'none'): ";
     cin >> allergy;
     AllergenChecker checker({allergy});
 
@@ -78,7 +79,7 @@ void runDemo() {
         for (size_t i = 0; i < products.size(); i++) {
             cout << products[i].getProductID() << ") " << products[i].getName()
                  << " - $" << products[i].getPrice()
-                 << " (" << products[i].getStockQuantity() << " left)" << endl;
+                 << " (" << products[i].getStockQuantity() << "  are left)" << endl;
         }
         cout << "0) Quit" << endl << "Choose a product please: ";
 
@@ -102,8 +103,8 @@ void runDemo() {
         }
         // Dietary warning: let the user cancel
         if (!filter.checkSuitability(selected)) {
-            cout << "Warning: " << selected.getName() << " is not " << diet
-                 << ". Continue? (1 = yes, 0 = no): ";
+            cout << "warning: " << selected.getName() << " is not " << diet
+                 << ".  would you like to continue? (1 = yes, 0 = no): ";
             int confirm = readNumber();
             if (confirm != 1) {
                 machine.cancelTransaction();
