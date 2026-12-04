@@ -429,7 +429,7 @@ std::cout << "Date comparison test passed.\n";
 
 std::cout <<"leap year and invalid date tests passed. \n";
 
-    return 0;
+
 
     /////////////////////////////////// End Date Testing///////////////////////////////////////
     ///
@@ -493,8 +493,43 @@ std::cout <<"leap year and invalid date tests passed. \n";
     inventory.updateStock(102, 0);
     assert(maintenance.checkMachineStatus() == false);
 
-    return 0;
+
 
     //////////////////////////////// END MAINTENANCE TESTING ////////////////////////////////
-    
+    //////////////////////////////// ADMIN TESTING ////////////////////////////////
+    ///anotniya testing///
+    {
+        Inventory adminInventory;
+        Admin admin(1, adminInventory);
+
+        //test 1: Check admin ID
+        assert(admin.getAdminID() == 1);
+
+        //test 2: Add products
+        admin.addProduct(Product(201, "Oat Bar", 1.50, Date(31, 12, 2099),
+                                 {"nuts"}, {"vegetarian"}, 5));
+        admin.addProduct(Product(202, "Drink", 1.00, Date(31, 12, 2099),
+                                 {}, {"vegan"}, 10));
+        assert(adminInventory.getProducts().size() == 2);
+        assert(adminInventory.checkStock(201) == 5);
+
+        //test 3: Update a product (same ID replaces the old one)
+        admin.updateProduct(Product(201, "Oat Bar", 2.00, Date(31, 12, 2099),
+                                    {"nuts"}, {"vegetarian"}, 7));
+        assert(adminInventory.getProducts().size() == 2);
+        assert(adminInventory.checkStock(201) == 7);
+
+        // Test 4: Remove a product
+        admin.removeProduct(202);
+        assert(adminInventory.getProducts().size() == 1);
+        assert(adminInventory.checkStock(202) == 0);
+        assert(adminInventory.checkStock(201) == 7);
+
+        // Test 5: Removing an ID that doesn't exist changes nothing
+        admin.removeProduct(999);
+        assert(adminInventory.getProducts().size() == 1);
+
+        cout << "admin tests passed" << endl;
+    }
+    //////////////////////////////// END ADMIN TESTING ////////////////////////////////
 }
