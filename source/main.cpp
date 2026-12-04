@@ -614,6 +614,7 @@ std::cout <<"leap year and invalid date tests passed. \n";
     inventory.updateStock(102, 0);
     assert(maintenance.checkMachineStatus() == false);
 
+    cout << "maintenance tests have passed" << endl;
 
 
     //////////////////////////////// END MAINTENANCE TESTING ////////////////////////////////
