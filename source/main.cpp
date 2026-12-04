@@ -285,6 +285,95 @@ assert(stockInventory.checkStock(302)== 5);
  assert(stockInventory.checkStock(302) == 5);
 
     std::cout << "Inventory stock and availability tests passed.\n";
+    //Usses a fixed date so the test results do not change overtimex
+  Date inventoryToday(15, 6, 2026);
+    Inventory expiryInventory;//
+
+    //creattes two expired products next to each other
+    Product expiredSnack(
+        401, "Expired snack", 1.50, Date(14, 6, 2026),
+{}, {}, 10
+    );
+
+    Product expiredDrink(
+        402, "Expired drink", 1.00, Date(13, 6, 2026),
+        {}, {}, 5
+    );
+
+    //a pproduct expiring today isnot expired under the current rules
+    Product expiresToday(
+        403, "Expires today", 1.20, Date(15, 6, 2026),
+{}, {}, 6
+    );
+
+    //creates a product with a future expiry date
+    Product freshSnack(
+        404, "Fresh snack", 2.00, Date(16, 6, 2026),
+{}, {}, 8
+    );
+    expiryInventory.addProduct(expiredSnack);
+    expiryInventory.addProduct(expiredDrink);
+    expiryInventory.addProduct(expiresToday);
+    expiryInventory.addProduct(freshSnack);
+
+    //checks that expired products have zero stock and are unavailable
+ expiryInventory.checkExpiry(inventoryToday);
+
+    assert(expiryInventory.checkStock(401) == 0);
+    assert(!expiryInventory.checkAvailability(401));
+    assert(expiryInventory.checkStock(402) == 0);
+    assert(!expiryInventory.checkAvailability(402));
+
+    //todayzs and future expiry dates should keep their stock
+    assert(expiryInventory.checkStock(403) == 6);
+    assert(expiryInventory.checkAvailability(403));
+    assert(expiryInventory.checkStock(404) == 8);
+    assert(expiryInventory.checkAvailability(404));
+
+    //checkExpirry should leave all products in the list
+    assert(expiryInventory.getProducts().size() == 4);
+
+    //tessts removal separately without calling checkExpiry first
+    Inventory removalInventory;
+    removalInventory.addProduct(expiredSnack);
+    removalInventory.addProduct(expiredDrink);
+    removalInventory.addProduct(expiresToday);
+    removalInventory.addProduct(freshSnack);
+
+    removalInventory.removeExpiredProducts(inventoryToday);
+
+    //checks that both expired products were removeddd
+  std::vector<Product> remainingProducts =
+ removalInventory.getProducts();
+
+    assert(remainingProducts.size() == 2);
+    assert(remainingProducts.at(0).getProductID() == 403);
+    assert(remainingProducts.at(1).getProductID() == 404);
+
+    //repeeating removal should leave the valid products unchanged
+ removalInventory.removeExpiredProducts(inventoryToday);
+
+    remainingProducts = removalInventory.getProducts();
+    assert(remainingProducts.size() == 2);
+    assert(remainingProducts.at(0).getProductID() == 403);
+    assert(remainingProducts.at(1).getProductID() == 404);
+
+    //checks that all products are removed when alll are expired
+    Inventory allExpiredInventory;
+    allExpiredInventory.addProduct(expiredSnack);
+    allExpiredInventory.addProduct(expiredDrink);
+
+    allExpiredInventory.removeExpiredProducts(inventoryToday);
+    assert(allExpiredInventory.getProducts().empty());
+
+    //checks that expieryy operatiions work on an empty y inventory
+    Inventory emptyExpiryInventory;
+    emptyExpiryInventory.checkExpiry(inventoryToday);
+    emptyExpiryInventory.removeExpiredProducts(inventoryToday);
+    assert(emptyExpiryInventory.getProducts().empty());
+
+    std::cout << "Inventory expiry tests passed.\n";
+
 
     //
     //////////////////////////////////Inventory testing end//////////////////////
