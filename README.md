@@ -36,21 +36,21 @@ docs/       class diagram, SRS, test plan
 ## how to run it
 
 1. open the project in clion
-2. let cmake load, then hit build (the hammer)
+2. press the hammer
 3. hit run (the green play button)
 
 by default it runs all the unit tests. if everything's fine you'll see a bunch of "tests passed" lines.
 the demo code has been commented 
 
-## running the demo
+##  instrutions for running the demo (extra information)
 
-the demo is commented out in `main.cpp` (the spec says to). to try it:
+the demo is commented out in main.cpp (the spec says to). to try it:
 
-1. find the `/* COMMENTING OUT THE DEMO STARTS HERE` line and the `DEMO ENDS HERE */` line and delete them
-2. in `main()`, uncomment `runDemo();`
+1. find the /* COMMENTING OUT THE DEMO STARTS HERE line and the DEMO ENDS HERE */ line and delete them
+2. in main(), uncomment runDemo();
 3. run it and follow the menu – type numbers to pick stuff, 0 to quit
 
-## team
+##  the team
 
 - specification engineer – Inas
 - design engineer – rohit
