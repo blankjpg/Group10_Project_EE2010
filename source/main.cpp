@@ -373,6 +373,7 @@ assert(stockInventory.checkStock(302)== 5);
     assert(emptyExpiryInventory.getProducts().empty());
 
     std::cout << "Inventory expiry tests passed.\n";
+    
 
 
     //
