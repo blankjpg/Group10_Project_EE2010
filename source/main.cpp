@@ -131,7 +131,7 @@ void checkInvalidDate(int day, int month, int year) {
 int main() {
     //runDemo();
     // Unit tests go here (test engineer)
-    //////////////////////////////Dietry Filter testing///////////////////////////////
+    //////////////////////////////Dietary Filter testing///////////////////////////////
 //createss products with different dietry tage for testing
     Product veganSnack(
 201, "vegan snack", 1.50, Date(31, 12, 2099),
@@ -157,8 +157,30 @@ int main() {
     assert(!veganFilter.checkSuitability(untaggedSnack));
 
 std::cout<<"Single dietary requirement test passed. \n";
+
+    //requires both vegetarian and vegan tags
+    DietaryFilter multipleFilter({"vegetarian" , "vegan"});
+
+    //accepts a product containing both required tags
+    assert(multipleFilter.checkSuitability(veganSnack));
+
+    //rejects a product mathcing only one requirement
+    assert(!multipleFilter.checkSuitability(vegetarianSnack));
+
+    //rejects a product with no dietary tags
+    assert(!multipleFilter.checkSuitability(untaggedSnack));
+
+    //no requirements should accept every product
+    DietaryFilter noRequirements({});
+
+    assert(noRequirements.checkSuitability(veganSnack));
+    assert(noRequirements.checkSuitability(vegetarianSnack));
+    assert(noRequirements.checkSuitability(untaggedSnack));
+
+    std::cout<< "multiple and no requirement tests passed. \n";
+
     return 0;
-    /////////////////////////////////End of Dietry Filter testing/////////////////////////////
+    /////////////////////////////////End of Dietary Filter testing/////////////////////////////
     //////////////////// Product Testing //////////////////// Inas
 
 {
