@@ -215,9 +215,79 @@ storedProducts = testInventory.getProducts();
 
     std::cout <<"inventory adding removing tests passed\n";
 
+    //creates a seperate inventory for stocks test
+    Inventory stockInventory;
+    stockInventory.addProduct(inventorySnack);
+    stockInventory.addProduct(inventoryDrink);
 
+    //checks starting stock and availability
+    assert(stockInventory.checkStock(301) == 10);
+    assert(stockInventory.checkAvailability(301));
+    //an unknown product should have zero stock and be unavaiable
+ assert(stockInventory.checkStock(999) == 0);
+//
+    assert(!stockInventory.checkAvailability(999));
+    ///checks that updateStock replaces the sstock level
+    stockInventory.updateStock(301, 20);
+    assert(stockInventory.checkStock(301) == 20);
 
+    //updating one product should not change anopther
+assert(stockInventory.checkStock(302)== 5);
+    // /zero stockk should make the product unavailable
+    stockInventory.updateStock(301, 0);
+    assert(stockInventory.checkStock(301) == 0);
+    assert(!stockInventory.checkAvailability(301));
 
+    //restorring stock should make the product available again
+    stockInventory.updateStock(301, 8);
+    assert(stockInventory.checkStock(301) == 8);
+    assert(stockInventory.checkAvailability(301));
+    //exception handling: checks that negative stock is rejected
+    bool negativeStockThrown = false;
+// t
+    try {
+        stockInventory.updateStock(301, -1);
+    }
+    catch (const std::invalid_argument&) {
+        negativeStockThrown = true;
+    }
+
+    //assertionss, checks the exception and unchanged stock
+    assert(negativeStockThrown);
+    assert(stockInventory.checkStock(301) == 8);
+
+    //checks that markUnavailable sets stock to zero
+    stockInventory.markUnavailable(301);
+    assert(stockInventory.checkStock(301) == 0);
+    assert(!stockInventory.checkAvailability(301));
+    //updating an unknown product should throww an exception
+    bool missingUpdateThrown = false;
+    try {
+        stockInventory.updateStock(999, 5);
+    }
+    catch (const std::invalid_argument&) {
+        missingUpdateThrown = true;
+    }
+ assert(missingUpdateThrown);
+    //marking an unknown product unavailable should also throw
+    bool missingUnavailableThrown = false;
+
+    try {
+        stockInventory.markUnavailable(999);
+    }
+    catch (const std::invalid_argument&) {
+        missingUnavailableThrown = true;
+    }
+
+    assert(missingUnavailableThrown);
+
+    //faileed operations should not add products or change other stock
+    assert(stockInventory.getProducts().size() == 2);
+ assert(stockInventory.checkStock(302) == 5);
+
+    std::cout << "Inventory stock and availability tests passed.\n";
+
+    //
     //////////////////////////////////Inventory testing end//////////////////////
     //////////////////////////////Dietary Filter testing///////////////////////////////
 //createss products with different dietry tage for testing
@@ -402,7 +472,7 @@ std::vector<Product> multipleResults = multipleFilter.filterProducts(dietaryProd
     bool constructorStockCaught = false;
     try {
         Product invalidProduct(103, "Drink", 1.00,
-                               Date(15, 12, 2026), {}, {}, -5);
+  Date(15, 12, 2026), {}, {}, -5);
     }
     catch (const invalid_argument&) {
         constructorStockCaught = true;
@@ -482,8 +552,6 @@ std::cout << "Date comparison test passed.\n";
     checkInvalidDate(1, 1, -1);
 
 std::cout <<"leap year and invalid date tests passed. \n";
-
-
 
     /////////////////////////////////// End Date Testing///////////////////////////////////////
     ///
