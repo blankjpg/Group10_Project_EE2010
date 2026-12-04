@@ -61,6 +61,14 @@ void runDemo() {
     cin >> allergy;
     AllergenChecker checker({allergy});
 
+    // Ask about dietary requirements once at the start
+    string diet;
+    cout << "Enter a dietary requirement, e.g. vegan or vegetarian (or 'none'): ";
+    cin >> diet;
+    vector<string> requirements;
+    if (diet != "none") requirements.push_back(diet);
+    DietaryFilter filter(requirements);
+
     int transactionID = 1000;
 
     while (true) {
@@ -92,7 +100,16 @@ void runDemo() {
                 continue;
             }
         }
-
+        // Dietary warning: let the user cancel
+        if (!filter.checkSuitability(selected)) {
+            cout << "Warning: " << selected.getName() << " is not " << diet
+                 << ". Continue? (1 = yes, 0 = no): ";
+            int confirm = readNumber();
+            if (confirm != 1) {
+                machine.cancelTransaction();
+                continue;
+            }
+        }
         //choose a payment method
         cout << "pay with: 1) card  2) cash  3) apple Pay: ";
         int method = readNumber();
