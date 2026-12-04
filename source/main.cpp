@@ -17,6 +17,10 @@
 
 using namespace std;
 
+//add a welcome screen
+//add a section where i ask for dietry re, like vegan and veg, same format w
+
+
 // Keeps asking until the user types a number
 double readNumber() {
     double value;
@@ -27,10 +31,22 @@ double readNumber() {
     }
     return value;
 }
+// Prints the welcome screen at the start of the demo
+void showWelcome() {
+    cout << "==========================================" << endl;
+    cout << "        WELCOME TO THE SNACK MACHINE       " << endl;
+    cout << "==========================================" << endl;
+    cout << "  1. Tell us about any allergies" << endl;
+    cout << "  2. Pick a product by its number" << endl;
+    cout << "  3. Pay by card, cash or Apple Pay" << endl;
+    cout << "  Type 0 at the menu to quit" << endl;
+    cout << "==========================================" << endl << endl;
+}
 
 //interactive demo: the user picks a product and a payment method by typing numbers
 void runDemo() {
     cout << fixed << setprecision(2);   // show prices as e.g. 1.50
+    showWelcome();
 
     //set up the machine and stock it
     VendingMachine machine;
@@ -129,7 +145,7 @@ void checkInvalidDate(int day, int month, int year) {
     assert(exceptionThrown);
 }
 int main() {
-    //runDemo();
+    runDemo();
     // Unit tests go here (test engineer)
     //////////////////////////////Dietary Filter testing///////////////////////////////
 //createss products with different dietry tage for testing
@@ -419,5 +435,5 @@ std::cout <<"leap year and invalid date tests passed. \n";
     return 0;
 
     //////////////////////////////// END MAINTENANCE TESTING ////////////////////////////////
-
+    
 }
