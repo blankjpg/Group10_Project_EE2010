@@ -172,7 +172,6 @@ Inventory testInventory;
 
     //checks the new inventory starts emplty
     assert(testInventory.getProducts(). empty());
-
     //creates twoo test products
     Product inventorySnack(
         301, "Test snack", 1.50, Date(31, 12, 2099),
