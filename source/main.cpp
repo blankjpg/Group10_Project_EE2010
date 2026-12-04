@@ -721,4 +721,47 @@ std::cout <<"leap year and invalid date tests passed. \n";
         cout << "polymorphism tests passed" << endl;
     }
     //////////////////////////////// END POLYMORPHISM TESTING ////////////////////////////////
+    ///    //////////////////////////////// PAYMENT CLASS TESTING ////////////////////////////////
+    // payment is abstract so we cant make one directly, testing it through a card payment instead
+    //its ind of repetative with car testing but wanted to add it just to make sure//
+    {
+        //checking getamount gives back what we put in
+        CardPayment payment(1.50, "1234", 501);
+        assert(payment.getAmount() == 1.50);
+
+        //a normal positive amount should be fine
+        assert(payment.isValidAmount() == true);
+
+        //zero or negative shouldnt count as valid
+        CardPayment zero(0.0, "1234", 502);
+        CardPayment negative(-1.0, "1234", 503);
+        assert(zero.isValidAmount() == false);
+        assert(negative.isValidAmount() == false);
+
+        //brand new payment, shouldnt be successful yet
+        assert(payment.isSuccessful() == false);
+
+        //process it and it should go through
+        assert(payment.processPayment() == true);
+        assert(payment.isSuccessful() == true);
+
+        //if you cancel first it shouldnt let you pay
+        CardPayment cancelled(1.50, "1234", 504);
+        cancelled.cancelPayment();
+        assert(cancelled.processPayment() == false);
+        assert(cancelled.isSuccessful() == false);
+
+        //cancelling after its already paid doesnt undo it
+        payment.cancelPayment();
+        assert(payment.isSuccessful() == true);
+
+        //paying again when its already done still says true
+        assert(payment.processPayment() == true);
+
+        //cant pay if the amount is invalid
+        assert(zero.processPayment() == false);
+
+        cout << "all payment class tests have passed" << endl;
+    }
+    //////////////////////////////// END PAYMENT CLASS TESTING ////////////////////////////////
 }
