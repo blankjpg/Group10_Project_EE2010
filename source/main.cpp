@@ -14,6 +14,7 @@
 #include "DietaryFilter.h"
 #include <vector>
 #include "Product.h"
+#include "Inventory.h"
 
 using namespace std;
 
@@ -165,6 +166,59 @@ void checkInvalidDate(int day, int month, int year) {
 int main() {
     runDemo();
     // Unit tests go here (test engineer)
+    //////////////////////Inventory testing///////////////////////////////
+//creates a seperate inventory for these tests
+Inventory testInventory;
+
+    //checks the new inventory starts emplty
+    assert(testInventory.getProducts(). empty());
+
+    //creates twoo test products
+    Product inventorySnack(
+        301, "Test snack", 1.50, Date(31, 12, 2099),
+        {}, {"vegetarian"}, 10
+        );
+    Product inventoryDrink(302, "Test drink", 2.00, Date(31, 12, 2099),
+        {},{}, 5);
+
+    //adds both products to the invetory
+    testInventory.addProduct(inventorySnack);
+    testInventory.addProduct(inventoryDrink);
+
+    //checks that both products and their details were stored
+    std::vector<Product> storedProducts = testInventory.getProducts();
+
+    assert(storedProducts.size() == 2);
+    assert(storedProducts.at(0).getProductID() == 301);
+    assert(storedProducts.at(0).getName() == "Test snack");
+    assert(storedProducts.at(0).getStockQuantity() == 10);
+    assert(storedProducts.at(1).getProductID() == 302);
+    assert(storedProducts.at(1).getStockQuantity() == 5);
+
+//removes the first product and checks the correct one remains
+    testInventory.removeProduct(301);
+
+storedProducts = testInventory.getProducts();
+    assert(storedProducts.size() == 1);
+    assert(storedProducts.at(0).getProductID()== 302);
+
+    //removing an unknown ID should leavee the inventorty unchanged
+    testInventory.removeProduct(999);
+
+    storedProducts = testInventory.getProducts();
+    assert(storedProducts.size() == 1);
+    assert(storedProducts.at(0).getProductID() == 302);
+
+    //removes the last product and checks the inventory is empty
+    testInventory.removeProduct(302);
+    assert(testInventory.getProducts(). empty());
+
+    std::cout <<"inventory adding removing tests passed\n";
+
+
+
+
+    //////////////////////////////////Inventory testing end//////////////////////
     //////////////////////////////Dietary Filter testing///////////////////////////////
 //createss products with different dietry tage for testing
     Product veganSnack(
