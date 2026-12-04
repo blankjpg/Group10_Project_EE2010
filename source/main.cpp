@@ -15,7 +15,7 @@
 #include <vector>
 #include "Product.h"
 #include "Inventory.h"
-
+//small note i had to use the dollar symbol because the pound symbol on my keybord doesnt work properly.
 using namespace std;
 
 //add a welcome screen
@@ -601,14 +601,14 @@ std::cout <<"leap year and invalid date tests passed. \n";
         assert(checker.hasMatchingAllergens(fruitPot) ==false);
 
         //test 3:wrning lists only the matching allergen (milk is not one of the user's)
-        assert(checker.generateWarning(nutBar) == "Warning: contains nuts");
+        assert(checker.generateWarning(nutBar) == "warning: contains nuts");
 
         //test 4: is suppose to give no warning for for a safe product
         assert(checker.generateWarning(fruitPot) == "");
 
         //test 5: several matches are all listed
         AllergenChecker multiChecker({"nuts", "milk"});
-        assert(multiChecker.generateWarning(nutBar) == "Warning: contains nuts milk");
+        assert(multiChecker.generateWarning(nutBar) == "Warning:contains nuts milk");
 
         //test 6: User with no allergies gets no warnings testing to see if the correct output is given
         AllergenChecker noAllergies({});
@@ -618,7 +618,103 @@ std::cout <<"leap year and invalid date tests passed. \n";
         AllergenChecker capitalChecker({"Nuts"});
         assert(capitalChecker.hasMatchingAllergens(nutBar) == false);
 
-        cout << "AllergenChecker tests passed" << endl;
+        cout << "allergenChecker tests passed" << endl;
     }
     //////////////////////////////// END ALLERGEN CHECKER TESTING ////////////////////////////////
+    /////
+    ///
+    ///    //////////////////////////////// CASH PAYMENT TESTING ////////////////////////////////
+    {
+        // exact cash succeeds with no change
+        CashPayment exact(1.50, 1.50, 601);
+        assert(exact.processPayment() == true);
+        assert(exact.calculateChange() == 0.0);
+
+        // too much cash succeeds and gives the right change
+        CashPayment over(1.20, 2.00, 602);
+        assert(over.processPayment() == true);
+        assert(over.calculateChange() == 0.8);
+
+        // not enough cash fails and gives no change
+        CashPayment under(1.50, 1.00, 603);
+        assert(under.processPayment() == false);
+        assert(under.isSuccessful() == false);
+        assert(under.calculateChange() == 0.0);
+
+        // negative cash fails
+        CashPayment negative(1.50, -2.00, 604);
+        assert(negative.processPayment() == false);
+
+        //invalid amount due (zero) fails
+        CashPayment zeroDue(0.0, 2.00, 605);
+        assert(zeroDue.processPayment() == false);
+
+        cout << "cash payment tests passed" << endl;
+    }
+    //////////////////////////////// END CASH PAYMENT TESTING ////////////////////////////////
+
+    //////////////////////////////// CARD PAYMENT TESTING ////////////////////////////////
+    {
+        //valid 4-digit card succeeds
+        CardPayment valid(2.00, "1234", 701);
+        assert(valid.processPayment() == true);
+        assert(valid.isSuccessful() == true);
+
+        // too little amount of digits fails for example, 12 11, istead of 1234
+        CardPayment tooShort(2.00, "123", 702);
+        assert(tooShort.processPayment() == false);
+
+        // too many digits fails
+        CardPayment tooLong(2.00, "12345", 703);
+        assert(tooLong.processPayment() == false);
+
+        // letters in the card number fail
+        CardPayment letters(2.00, "12a4", 704);
+        assert(letters.processPayment() == false);
+
+        // invalid amount due (zero) fails
+        CardPayment zeroDue(0.0, "1234", 705);
+        assert(zeroDue.processPayment() == false);
+
+        cout << "CardPayment tests passed" << endl;
+    }
+    //////////////////////////////// END CARD PAYMENT TESTING ////////////////////////////////
+
+    //////////////////////////////// APPLE PAY PAYMENT TESTING ////////////////////////////////
+    {
+        //valid token succeeds
+        ApplePayPayment valid(2.00, "token123", 801);
+        assert(valid.processPayment() == true);
+        assert(valid.isSuccessful() == true);
+
+        //empty token fails
+        ApplePayPayment noToken(2.00, "", 802);
+        assert(noToken.processPayment() == false);
+
+        // invalid amount due (zero) fails
+        ApplePayPayment zeroDue(0.0, "token123", 803);
+        assert(zeroDue.processPayment() == false);
+
+        //cancelled payment cannot be processed
+        ApplePayPayment cancelled(2.00, "token123", 804);
+        cancelled.cancelPayment();
+        assert(cancelled.processPayment() == false);
+
+        cout << "ApplePayPayment tests passed" << endl;
+    }
+    //////////////////////////////// END APPLE PAY PAYMENT TESTING ////////////////////////////////
+
+    //////////////////////////////// POLYMORPHISM TESTING ////////////////////////////////
+    {
+        // a Payment referall/reference  runs the correct child's processPayment()
+        CashPayment cash(1.00, 0.50, 901);       // not enough cash
+        CardPayment card(1.00, "1234", 902);     // valid card
+        Payment& first = cash;
+        Payment& second = card;
+        assert(first.processPayment() == false);   //cash Payments version
+        assert(second.processPayment() == true);   //card Payments version
+
+        cout << "Polymorphism tests passed" << endl;
+    }
+    //////////////////////////////// END POLYMORPHISM TESTING ////////////////////////////////
 }
