@@ -14,8 +14,13 @@
 #include "DietaryFilter.h"
 #include <vector>
 #include "Product.h"
-
+#include "Inventory.h"
+//small note i had to use the dollar symbol because the pound symbol on my keybord doesnt work properly.
 using namespace std;
+
+//add a welcome screen
+//add a section where i ask for dietry re, like vegan and veg, same format w
+
 
 // Keeps asking until the user types a number
 double readNumber() {
@@ -27,10 +32,23 @@ double readNumber() {
     }
     return value;
 }
+// Prints the welcome screen at the start of the demo
+void showWelcome() {
+    cout << "==========================================" << endl;
+    cout << "        WELCOME TO THE SNACK MACHINE       " << endl;
+    cout << "==========================================" << endl;
+    cout << "  1. tell us about any allergies" << endl;
+    cout<<"2.tell us about any dietry requirements"<< endl;
+    cout << "  3. pick a product by its number" << endl;
+    cout << "  3.pay by card, cash or Apple Pay" << endl;
+    cout << "  type 0 at the menu to quit" << endl;
+    cout << "==========================================" << endl << endl;
+}
 
 //interactive demo: the user picks a product and a payment method by typing numbers
 void runDemo() {
     cout << fixed << setprecision(2);   // show prices as e.g. 1.50
+    showWelcome();
 
     //set up the machine and stock it
     VendingMachine machine;
@@ -41,9 +59,17 @@ void runDemo() {
 
     //ask about allergies once at the start
     string allergy;
-    cout << "Enter an allergy (or 'none'): ";
+    cout << "enter an allergy (or 'none'): ";
     cin >> allergy;
     AllergenChecker checker({allergy});
+
+    // Ask about dietary requirements once at the start
+    string diet;
+    cout << "Enter a dietary requirement, e.g. vegan or vegetarian (or 'none'): ";
+    cin >> diet;
+    vector<string> requirements;
+    if (diet != "none") requirements.push_back(diet);
+    DietaryFilter filter(requirements);
 
     int transactionID = 1000;
 
@@ -54,7 +80,7 @@ void runDemo() {
         for (size_t i = 0; i < products.size(); i++) {
             cout << products[i].getProductID() << ") " << products[i].getName()
                  << " - $" << products[i].getPrice()
-                 << " (" << products[i].getStockQuantity() << " left)" << endl;
+                 << " (" << products[i].getStockQuantity() << "  are left)" << endl;
         }
         cout << "0) Quit" << endl << "Choose a product please: ";
 
@@ -76,7 +102,16 @@ void runDemo() {
                 continue;
             }
         }
-
+        // Dietary warning: let the user cancel
+        if (!filter.checkSuitability(selected)) {
+            cout << "warning: " << selected.getName() << " is not " << diet
+                 << ".  would you like to continue? (1 = yes, 0 = no): ";
+            int confirm = readNumber();
+            if (confirm != 1) {
+                machine.cancelTransaction();
+                continue;
+            }
+        }
         //choose a payment method
         cout << "pay with: 1) card  2) cash  3) apple Pay: ";
         int method = readNumber();
@@ -129,9 +164,131 @@ void checkInvalidDate(int day, int month, int year) {
     assert(exceptionThrown);
 }
 int main() {
-    //runDemo();
+    runDemo();
     // Unit tests go here (test engineer)
-    //////////////////////////////Dietry Filter testing///////////////////////////////
+    //////////////////////Inventory testing///////////////////////////////
+//creates a seperate inventory for these tests
+Inventory testInventory;
+
+    //checks the new inventory starts emplty
+    assert(testInventory.getProducts(). empty());
+    //creates twoo test products
+    Product inventorySnack(
+        301, "Test snack", 1.50, Date(31, 12, 2099),
+        {}, {"vegetarian"}, 10
+        );
+    Product inventoryDrink(302, "Test drink", 2.00, Date(31, 12, 2099),
+        {},{}, 5);
+
+    //adds both products to the invetory
+    testInventory.addProduct(inventorySnack);
+    testInventory.addProduct(inventoryDrink);
+
+    //checks that both products and their details were stored
+    std::vector<Product> storedProducts = testInventory.getProducts();
+
+    assert(storedProducts.size() == 2);
+    assert(storedProducts.at(0).getProductID() == 301);
+    assert(storedProducts.at(0).getName() == "Test snack");
+    assert(storedProducts.at(0).getStockQuantity() == 10);
+    assert(storedProducts.at(1).getProductID() == 302);
+    assert(storedProducts.at(1).getStockQuantity() == 5);
+
+//removes the first product and checks the correct one remains
+    testInventory.removeProduct(301);
+
+storedProducts = testInventory.getProducts();
+    assert(storedProducts.size() == 1);
+    assert(storedProducts.at(0).getProductID()== 302);
+
+    //removing an unknown ID should leavee the inventorty unchanged
+    testInventory.removeProduct(999);
+
+    storedProducts = testInventory.getProducts();
+    assert(storedProducts.size() == 1);
+    assert(storedProducts.at(0).getProductID() == 302);
+
+    //removes the last product and checks the inventory is empty
+    testInventory.removeProduct(302);
+    assert(testInventory.getProducts(). empty());
+
+    std::cout <<"inventory adding removing tests passed\n";
+
+    //creates a seperate inventory for stocks test
+    Inventory stockInventory;
+    stockInventory.addProduct(inventorySnack);
+    stockInventory.addProduct(inventoryDrink);
+
+    //checks starting stock and availability
+    assert(stockInventory.checkStock(301) == 10);
+    assert(stockInventory.checkAvailability(301));
+    //an unknown product should have zero stock and be unavaiable
+ assert(stockInventory.checkStock(999) == 0);
+//
+    assert(!stockInventory.checkAvailability(999));
+    ///checks that updateStock replaces the sstock level
+    stockInventory.updateStock(301, 20);
+    assert(stockInventory.checkStock(301) == 20);
+
+    //updating one product should not change anopther
+assert(stockInventory.checkStock(302)== 5);
+    // /zero stockk should make the product unavailable
+    stockInventory.updateStock(301, 0);
+    assert(stockInventory.checkStock(301) == 0);
+    assert(!stockInventory.checkAvailability(301));
+
+    //restorring stock should make the product available again
+    stockInventory.updateStock(301, 8);
+    assert(stockInventory.checkStock(301) == 8);
+    assert(stockInventory.checkAvailability(301));
+    //exception handling: checks that negative stock is rejected
+    bool negativeStockThrown = false;
+// t
+    try {
+        stockInventory.updateStock(301, -1);
+    }
+    catch (const std::invalid_argument&) {
+        negativeStockThrown = true;
+    }
+
+    //assertionss, checks the exception and unchanged stock
+    assert(negativeStockThrown);
+    assert(stockInventory.checkStock(301) == 8);
+
+    //checks that markUnavailable sets stock to zero
+    stockInventory.markUnavailable(301);
+    assert(stockInventory.checkStock(301) == 0);
+    assert(!stockInventory.checkAvailability(301));
+    //updating an unknown product should throww an exception
+    bool missingUpdateThrown = false;
+    try {
+        stockInventory.updateStock(999, 5);
+    }
+    catch (const std::invalid_argument&) {
+        missingUpdateThrown = true;
+    }
+ assert(missingUpdateThrown);
+    //marking an unknown product unavailable should also throw
+    bool missingUnavailableThrown = false;
+
+    try {
+        stockInventory.markUnavailable(999);
+    }
+    catch (const std::invalid_argument&) {
+        missingUnavailableThrown = true;
+    }
+
+    assert(missingUnavailableThrown);
+
+    //faileed operations should not add products or change other stock
+    assert(stockInventory.getProducts().size() == 2);
+ assert(stockInventory.checkStock(302) == 5);
+
+    std::cout << "Inventory stock and availability tests passed.\n";
+
+    //
+    //////////////////////////////////Inventory testing end//////////////////////
+    //////////////////////////////Dietary Filter testing///////////////////////////////
 //createss products with different dietry tage for testing
     Product veganSnack(
 201, "vegan snack", 1.50, Date(31, 12, 2099),
@@ -158,90 +315,72 @@ int main() {
 
 std::cout<<"Single dietary requirement test passed. \n";
 
-      //////////////////// Vending Machine Testing ////////////////////
+    //requires both vegetarian and vegan tags
+    DietaryFilter multipleFilter({"vegetarian" , "vegan"});
 
-{
-    VendingMachine machine;
+    //accepts a product containing both required tags
+    assert(multipleFilter.checkSuitability(veganSnack));
 
-    Product product(101, "Oat Bar", 1.50,
-                    Date(15, 12, 2026),
-                    {"nuts"}, {"vegetarian"}, 5);
+    //rejects a product mathcing only one requirement
+    assert(!multipleFilter.checkSuitability(vegetarianSnack));
 
-    Product product2(102, "Drink", 1.00,
-                     Date(15, 12, 2026), {}, {}, 0);
+    //rejects a product with no dietary tags
+    assert(!multipleFilter.checkSuitability(untaggedSnack));
 
-    // Test 1: Check inventory
-    machine.getInventory().addProduct(product);
-    machine.getInventory().addProduct(product2);
-    assert(machine.getInventory().checkStock(101) == 5);
+    //no requirements should accept every product
+    DietaryFilter noRequirements({});
 
-    // Test 2: No product selected
-    assert(machine.getSelectedProduct().has_value() == false);
-    assert(machine.canDispense() == false);
+    assert(noRequirements.checkSuitability(veganSnack));
+    assert(noRequirements.checkSuitability(vegetarianSnack));
+    assert(noRequirements.checkSuitability(untaggedSnack));
 
-    // Test 3: Select an invalid product
-    assert(machine.selectProduct(999) == false);
+    std::cout<< "multiple and no requirement tests passed. \n";
 
-    // Test 4: Select an out of stock product
-    assert(machine.selectProduct(102) == false);
+//create a list containing the three test products
+std::vector<Product> dietaryProducts = {
+    veganSnack, vegetarianSnack, untaggedSnack
+};
+    //checks that only the vegan product is returned
+    std::vector<Product> veganResults = veganFilter.filterProducts(dietaryProducts);
 
-    // Test 5: Payment without selecting a product
-    CashPayment payment(1.50, 2.00, 1001);
-    assert(machine.makePayment(payment) == false);
+    assert(veganResults.size() == 1);
+    assert(veganResults.at(0).getProductID() == 201);
 
-    // Test 6: Select an available product
-    assert(machine.selectProduct(101) == true);
-    assert(machine.getSelectedProduct().has_value() == true);
-    assert(machine.getSelectedProduct().value().getProductID() == 101);
+    //check that more than one matching product can be returned
+    DietaryFilter vegetarianFilter({"vegetarian"});
 
-    // Test 7: Cannot dispense before payment
-    assert(machine.canDispense() == false);
-    machine.dispenseProduct();
-    assert(machine.getInventory().checkStock(101) == 5);
+    std::vector<Product> vegetarianResults = vegetarianFilter.filterProducts(dietaryProducts);
 
-    // Test 8: Insufficient payment
-    CashPayment failedPayment(1.50, 1.00, 1002);
-    assert(machine.makePayment(failedPayment) == false);
-    assert(machine.canDispense() == false);
+    assert(vegetarianResults.size() == 2);
+    assert(vegetarianResults.at(0).getProductID() == 201);
+    assert(vegetarianResults.at(1).getProductID() == 202);
 
-    // Test 9: Successful payment
-    CashPayment successfulPayment(1.50, 2.00, 1003);
-    assert(machine.makePayment(successfulPayment) == true);
-    assert(machine.canDispense() == true);
+//checks that the returned product meets every requirement
+std::vector<Product> multipleResults = multipleFilter.filterProducts(dietaryProducts);
 
-    //Test 10: Dispense product
-    machine.dispenseProduct();
-    assert(machine.getInventory().checkStock(101) == 4);
-    assert(machine.getSelectedProduct().has_value() == false);
-    assert(machine.canDispense() == false);
+    assert(multipleResults.size() == 1);
+    assert(multipleResults.at(0).getProductID() == 201);
 
-    // Test 11:Cancel transaction
-    machine.selectProduct(101);
-    machine.cancelTransaction();
-    assert(machine.getSelectedProduct().has_value() == false);
-    assert(machine.canDispense() == false);
-    assert(machine.getInventory().checkStock(101) == 4);
+    //checks that no requirements returns every product
+    std::vector<Product> allResults = noRequirements.filterProducts(dietaryProducts);
 
-    // Test 12:Reset transaction
-    machine.selectProduct(101);
-    CashPayment resetPayment(1.50, 2.00, 1004);
-    machine.makePayment(resetPayment);
-    machine.resetTransaction();
+    assert(allResults.size() == 3);
+    assert(allResults.at(0).getProductID() == 201);
+    assert(allResults.at(1).getProductID() == 202);
+    assert(allResults.at(2).getProductID() == 203);
 
-    assert(machine.getSelectedProduct().has_value() == false);
-    assert(machine.canDispense() == false);
-    assert(machine.getInventory().checkStock(101) == 4);
+    //checks that no matching products ggives an empty list
+    DietaryFilter halalFilter({"halal"});
+    assert(halalFilter.filterProducts(dietaryProducts).empty());
 
-    cout << "All Vending Machine tests passed" << endl;
-}
+    //checks that an empty input list gives an emplty result
+    std::vector<Product> emptyProducts;
+    assert(halalFilter.filterProducts(emptyProducts).empty());
 
-////////////////// End Vending Machine Testing ////////////////// Inas
-    return 0;
+    std::cout<<"product list filtering tests passed.\n";
 
 
-
-
-    /////////////////////////////////End of Dietry Filter testing/////////////////////////////
+    /////////////////////////////////End of Dietary Filter testing/////////////////////////////
     //////////////////// Product Testing //////////////////// Inas
 
 {
@@ -332,7 +471,7 @@ std::cout<<"Single dietary requirement test passed. \n";
     bool constructorStockCaught = false;
     try {
         Product invalidProduct(103, "Drink", 1.00,
-                               Date(15, 12, 2026), {}, {}, -5);
+  Date(15, 12, 2026), {}, {}, -5);
     }
     catch (const invalid_argument&) {
         constructorStockCaught = true;
@@ -413,8 +552,6 @@ std::cout << "Date comparison test passed.\n";
 
 std::cout <<"leap year and invalid date tests passed. \n";
 
-    return 0;
-
     /////////////////////////////////// End Date Testing///////////////////////////////////////
     ///
 
@@ -477,8 +614,221 @@ std::cout <<"leap year and invalid date tests passed. \n";
     inventory.updateStock(102, 0);
     assert(maintenance.checkMachineStatus() == false);
 
-    return 0;
+
 
     //////////////////////////////// END MAINTENANCE TESTING ////////////////////////////////
+    //////////////////////////////// ADMIN TESTING ////////////////////////////////
+    ///anotniya testing///
+    {
+        Inventory adminInventory;
+        Admin admin(1, adminInventory);
 
+        //test 1: checks the admin ID
+        assert(admin.getAdminID() == 1);
+
+        //test 2: add products
+        admin.addProduct(Product(201, "Oat Bar", 1.50, Date(31, 12, 2099),
+                                 {"nuts"}, {"vegetarian"}, 5));
+        admin.addProduct(Product(202, "Drink", 1.00, Date(31, 12, 2099),
+                                 {}, {"vegan"}, 10));
+        assert(adminInventory.getProducts().size() == 2);
+        assert(adminInventory.checkStock(201) == 5);
+
+        //test 3: updates a product (same ID replaces the old one)
+        admin.updateProduct(Product(201, "Oat Bar", 2.00, Date(31, 12, 2099),
+                                    {"nuts"}, {"vegetarian"}, 7));
+        assert(adminInventory.getProducts().size() == 2);
+        assert(adminInventory.checkStock(201) == 7);
+
+        //test 4: testing to remove a product
+        admin.removeProduct(202);
+        assert(adminInventory.getProducts().size() == 1);
+        assert(adminInventory.checkStock(202) == 0);
+        assert(adminInventory.checkStock(201) == 7);
+
+        //test 5: removing an ID that doesn't exist changes nothing in the test, checking to see if it works
+        admin.removeProduct(999);
+        assert(adminInventory.getProducts().size() == 1);
+
+        cout << "admin tests have passed" << endl;
+    }
+    //////////////////////////////// END ADMIN TESTING ////////////////////////////////
+    //////////////////////////////// ALLERGEN CHECKER TESTING ////////////////////////////////
+    ///antoniyas test allergen//
+    {
+        Product nutBar(301, "Nut Bar", 1.50, Date(31, 12, 2099), {"nuts", "milk"}, {"vegetarian"}, 5);
+        Product fruitPot(302, "Fruit Pot", 2.00, Date(31, 12, 2099), {}, {"vegan"}, 5);
+
+        AllergenChecker checker({"nuts", "eggs"});
+
+        //test 1:pproduct containing one of the user's allergens is detected
+        assert(checker.hasMatchingAllergens(nutBar) ==true);
+
+        //test 2: product with no allergens is safe
+        assert(checker.hasMatchingAllergens(fruitPot) ==false);
+
+        //test 3:wrning lists only the matching allergen (milk is not one of the user's)
+        //cout << "[" << checker.generateWarning(nutBar) << "]" << endl;
+        //the line above was for testing because i got an error with compiling
+        //realised it was a capital letter error, orignially said it failed aasrtion but ended up working when i changed
+        //the caps of warning
+        assert(checker.generateWarning(nutBar) == "warning: contains nuts");
+
+        //test 4: is suppose to give no warning for for a safe product
+        assert(checker.generateWarning(fruitPot) == "");
+
+        //test 5: several matches are all listed
+        AllergenChecker multiChecker({"nuts", "milk"});
+        assert(multiChecker.generateWarning(nutBar) == "warning: contains nuts milk");
+
+        //test 6: User with no allergies gets no warnings testing to see if the correct output is given
+        AllergenChecker noAllergies({});
+        assert(noAllergies.hasMatchingAllergens(nutBar) == false);
+
+        //test 7: Matching is case-sensitive, for examples nuts has to have a capital N
+        AllergenChecker capitalChecker({"Nuts"});
+        assert(capitalChecker.hasMatchingAllergens(nutBar) == false);
+
+        cout << "allergenChecker tests passed" << endl;
+    }
+    //////////////////////////////// END ALLERGEN CHECKER TESTING ////////////////////////////////
+    /////
+    ///
+    ///    //////////////////////////////// CASH PAYMENT TESTING ////////////////////////////////
+    {
+        // exact cash succeeds with no change
+        CashPayment exact(1.50, 1.50, 601);
+        assert(exact.processPayment() == true);
+        assert(exact.calculateChange() == 0.0);
+
+        // too much cash succeeds and gives the right change
+        CashPayment over(1.20, 2.00, 602);
+        assert(over.processPayment() == true);
+        assert(over.calculateChange() == 0.8);
+
+        // not enough cash fails and gives no change
+        CashPayment under(1.50, 1.00, 603);
+        assert(under.processPayment() == false);
+        assert(under.isSuccessful() == false);
+        assert(under.calculateChange() == 0.0);
+
+        // negative cash fails
+        CashPayment negative(1.50, -2.00, 604);
+        assert(negative.processPayment() == false);
+
+        //invalid amount due (zero) fails
+        CashPayment zeroDue(0.0, 2.00, 605);
+        assert(zeroDue.processPayment() == false);
+
+        cout << "cash payment tests passed" << endl;
+    }
+    //////////////////////////////// END CASH PAYMENT TESTING ////////////////////////////////
+
+    //////////////////////////////// CARD PAYMENT TESTING ////////////////////////////////
+    {
+        //valid 4-digit card succeeds
+        CardPayment valid(2.00, "1234", 701);
+        assert(valid.processPayment() == true);
+        assert(valid.isSuccessful() == true);
+
+        // too little amount of digits fails for example, 12 11, istead of 1234
+        CardPayment tooShort(2.00, "123", 702);
+        assert(tooShort.processPayment() == false);
+
+        // too many digits fails
+        CardPayment tooLong(2.00, "12345", 703);
+        assert(tooLong.processPayment() == false);
+
+        // letters in the card number fail
+        CardPayment letters(2.00, "12a4", 704);
+        assert(letters.processPayment() == false);
+
+        // invalid amount due (zero) fails
+        CardPayment zeroDue(0.0, "1234", 705);
+        assert(zeroDue.processPayment() == false);
+
+        cout << "CardPayment tests passed" << endl;
+    }
+    //////////////////////////////// END CARD PAYMENT TESTING ////////////////////////////////
+
+    //////////////////////////////// APPLE PAY PAYMENT TESTING ////////////////////////////////
+    {
+        //valid token succeeds
+        ApplePayPayment valid(2.00, "token123", 801);
+        assert(valid.processPayment() == true);
+        assert(valid.isSuccessful() == true);
+
+        //empty token fails
+        ApplePayPayment noToken(2.00, "", 802);
+        assert(noToken.processPayment() == false);
+
+        // invalid amount due (zero) fails
+        ApplePayPayment zeroDue(0.0, "token123", 803);
+        assert(zeroDue.processPayment() == false);
+
+        //cancelled payment cannot be processed
+        ApplePayPayment cancelled(2.00, "token123", 804);
+        cancelled.cancelPayment();
+        assert(cancelled.processPayment() == false);
+
+        cout << "ApplePayPayment tests passed" << endl;
+    }
+    //////////////////////////////// END APPLE PAY PAYMENT TESTING ////////////////////////////////
+
+    //////////////////////////////// POLYMORPHISM TESTING ////////////////////////////////
+    {
+        // a Payment referall/reference  runs the correct child's processPayment()
+        CashPayment cash(1.00, 0.50, 901);       // not enough cash
+        CardPayment card(1.00, "1234", 902);     // valid card
+        Payment& first = cash;
+        Payment& second = card;
+        assert(first.processPayment() == false);   //cash Payments version
+        assert(second.processPayment() == true);   //card Payments version
+
+        cout << "polymorphism tests passed" << endl;
+    }
+    //////////////////////////////// END POLYMORPHISM TESTING ////////////////////////////////
+    ///    //////////////////////////////// PAYMENT CLASS TESTING ////////////////////////////////
+    // payment is abstract so we cant make one directly, testing it through a card payment instead
+    //its ind of repetative with car testing but wanted to add it just to make sure//
+    {
+        //checking getamount gives back what we put in
+        CardPayment payment(1.50, "1234", 501);
+        assert(payment.getAmount() == 1.50);
+
+        //a normal positive amount should be fine
+        assert(payment.isValidAmount() == true);
+
+        //zero or negative shouldnt count as valid
+        CardPayment zero(0.0, "1234", 502);
+        CardPayment negative(-1.0, "1234", 503);
+        assert(zero.isValidAmount() == false);
+        assert(negative.isValidAmount() == false);
+
+        //brand new payment, shouldnt be successful yet
+        assert(payment.isSuccessful() == false);
+
+        //process it and it should go through
+        assert(payment.processPayment() == true);
+        assert(payment.isSuccessful() == true);
+
+        //if you cancel first it shouldnt let you pay
+        CardPayment cancelled(1.50, "1234", 504);
+        cancelled.cancelPayment();
+        assert(cancelled.processPayment() == false);
+        assert(cancelled.isSuccessful() == false);
+
+        //cancelling after its already paid doesnt undo it
+        payment.cancelPayment();
+        assert(payment.isSuccessful() == true);
+
+        //paying again when its already done still says true
+        assert(payment.processPayment() == true);
+
+        //cant pay if the amount is invalid
+        assert(zero.processPayment() == false);
+
+        cout << "all payment class tests have passed" << endl;
+    }
+    //////////////////////////////// END PAYMENT CLASS TESTING ////////////////////////////////
 }
