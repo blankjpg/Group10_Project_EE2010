@@ -21,7 +21,7 @@ using namespace std;
 //add a welcome screen
 //add a section where i ask for dietry re, like vegan and veg, same format w
 
-
+/* COMMENTING OUT THE DEMO STARTS HERE
 // Keeps asking until the user types a number
 double readNumber() {
     double value;
@@ -146,6 +146,7 @@ void runDemo() {
     }
     cout << "Goodbyeee!" << endl;
 }
+COMMENTING OUT THE DEMO ENDS HERE */
 
 ////////////////////////////////////date testing/////////////////////////////////////////////
 //checks that an invalid date throws the expected exception
@@ -163,8 +164,9 @@ void checkInvalidDate(int day, int month, int year) {
 //assertion: checks that the expected exception was thrown
     assert(exceptionThrown);
 }
+
 int main() {
-    runDemo();
+    //runDemo();
     // Unit tests go here (test engineer)
     //////////////////////Inventory testing///////////////////////////////
 //creates a seperate inventory for these tests
