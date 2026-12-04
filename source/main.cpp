@@ -556,10 +556,10 @@ std::cout <<"leap year and invalid date tests passed. \n";
         Inventory adminInventory;
         Admin admin(1, adminInventory);
 
-        //test 1: Check admin ID
+        //test 1: checks the admin ID
         assert(admin.getAdminID() == 1);
 
-        //test 2: Add products
+        //test 2: add products
         admin.addProduct(Product(201, "Oat Bar", 1.50, Date(31, 12, 2099),
                                  {"nuts"}, {"vegetarian"}, 5));
         admin.addProduct(Product(202, "Drink", 1.00, Date(31, 12, 2099),
@@ -567,23 +567,58 @@ std::cout <<"leap year and invalid date tests passed. \n";
         assert(adminInventory.getProducts().size() == 2);
         assert(adminInventory.checkStock(201) == 5);
 
-        //test 3: Update a product (same ID replaces the old one)
+        //test 3: updates a product (same ID replaces the old one)
         admin.updateProduct(Product(201, "Oat Bar", 2.00, Date(31, 12, 2099),
                                     {"nuts"}, {"vegetarian"}, 7));
         assert(adminInventory.getProducts().size() == 2);
         assert(adminInventory.checkStock(201) == 7);
 
-        // Test 4: Remove a product
+        //test 4: testing to remove a product
         admin.removeProduct(202);
         assert(adminInventory.getProducts().size() == 1);
         assert(adminInventory.checkStock(202) == 0);
         assert(adminInventory.checkStock(201) == 7);
 
-        // Test 5: Removing an ID that doesn't exist changes nothing
+        //test 5: removing an ID that doesn't exist changes nothing in the test, checking to see if it works
         admin.removeProduct(999);
         assert(adminInventory.getProducts().size() == 1);
 
-        cout << "admin tests passed" << endl;
+        cout << "admin tests have passed" << endl;
     }
     //////////////////////////////// END ADMIN TESTING ////////////////////////////////
+    //////////////////////////////// ALLERGEN CHECKER TESTING ////////////////////////////////
+    ///antoniyas test allergen//
+    {
+        Product nutBar(301, "Nut Bar", 1.50, Date(31, 12, 2099), {"nuts", "milk"}, {"vegetarian"}, 5);
+        Product fruitPot(302, "Fruit Pot", 2.00, Date(31, 12, 2099), {}, {"vegan"}, 5);
+
+        AllergenChecker checker({"nuts", "eggs"});
+
+        //test 1:pproduct containing one of the user's allergens is detected
+        assert(checker.hasMatchingAllergens(nutBar) ==true);
+
+        //test 2: product with no allergens is safe
+        assert(checker.hasMatchingAllergens(fruitPot) ==false);
+
+        //test 3:wrning lists only the matching allergen (milk is not one of the user's)
+        assert(checker.generateWarning(nutBar) == "Warning: contains nuts");
+
+        //test 4: is suppose to give no warning for for a safe product
+        assert(checker.generateWarning(fruitPot) == "");
+
+        //test 5: several matches are all listed
+        AllergenChecker multiChecker({"nuts", "milk"});
+        assert(multiChecker.generateWarning(nutBar) == "Warning: contains nuts milk");
+
+        //test 6: User with no allergies gets no warnings testing to see if the correct output is given
+        AllergenChecker noAllergies({});
+        assert(noAllergies.hasMatchingAllergens(nutBar) == false);
+
+        //test 7: Matching is case-sensitive, for examples nuts has to have a capital N
+        AllergenChecker capitalChecker({"Nuts"});
+        assert(capitalChecker.hasMatchingAllergens(nutBar) == false);
+
+        cout << "AllergenChecker tests passed" << endl;
+    }
+    //////////////////////////////// END ALLERGEN CHECKER TESTING ////////////////////////////////
 }
