@@ -212,7 +212,50 @@ std::cout<<"Single dietary requirement test passed. \n";
 
     std::cout<< "multiple and no requirement tests passed. \n";
 
-    return 0;
+//create a list containing the three test products
+std::vector<Product> dietaryProducts = {
+    veganSnack, vegetarianSnack, untaggedSnack
+};
+    //checks that only the vegan product is returned
+    std::vector<Product> veganResults = veganFilter.filterProducts(dietaryProducts);
+
+    assert(veganResults.size() == 1);
+    assert(veganResults.at(0).getProductID() == 201);
+
+    //check that more than one matching product can be returned
+    DietaryFilter vegetarianFilter({"vegetarian"});
+
+    std::vector<Product> vegetarianResults = vegetarianFilter.filterProducts(dietaryProducts);
+
+    assert(vegetarianResults.size() == 2);
+    assert(vegetarianResults.at(0).getProductID() == 201);
+    assert(vegetarianResults.at(1).getProductID() == 202);
+
+//checks that the returned product meets every requirement
+std::vector<Product> multipleResults = multipleFilter.filterProducts(dietaryProducts);
+
+    assert(multipleResults.size() == 1);
+    assert(multipleResults.at(0).getProductID() == 201);
+
+    //checks that no requirements returns every product
+    std::vector<Product> allResults = noRequirements.filterProducts(dietaryProducts);
+
+    assert(allResults.size() == 3);
+    assert(allResults.at(0).getProductID() == 201);
+    assert(allResults.at(1).getProductID() == 202);
+    assert(allResults.at(2).getProductID() == 203);
+
+    //checks that no matching products ggives an empty list
+    DietaryFilter halalFilter({"halal"});
+    assert(halalFilter.filterProducts(dietaryProducts).empty());
+
+    //checks that an empty input list gives an emplty result
+    std::vector<Product> emptyProducts;
+    assert(halalFilter.filterProducts(emptyProducts).empty());
+
+    std::cout<<"product list filtering tests passed.\n";
+
+
     /////////////////////////////////End of Dietary Filter testing/////////////////////////////
     //////////////////// Product Testing //////////////////// Inas
 
