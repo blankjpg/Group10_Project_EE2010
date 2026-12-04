@@ -601,6 +601,10 @@ std::cout <<"leap year and invalid date tests passed. \n";
         assert(checker.hasMatchingAllergens(fruitPot) ==false);
 
         //test 3:wrning lists only the matching allergen (milk is not one of the user's)
+        //cout << "[" << checker.generateWarning(nutBar) << "]" << endl;
+        //the line above was for testing because i got an error with compiling
+        //realised it was a capital letter error, orignially said it failed aasrtion but ended up working when i changed
+        //the caps of warning
         assert(checker.generateWarning(nutBar) == "warning: contains nuts");
 
         //test 4: is suppose to give no warning for for a safe product
@@ -608,7 +612,7 @@ std::cout <<"leap year and invalid date tests passed. \n";
 
         //test 5: several matches are all listed
         AllergenChecker multiChecker({"nuts", "milk"});
-        assert(multiChecker.generateWarning(nutBar) == "Warning:contains nuts milk");
+        assert(multiChecker.generateWarning(nutBar) == "warning: contains nuts milk");
 
         //test 6: User with no allergies gets no warnings testing to see if the correct output is given
         AllergenChecker noAllergies({});
@@ -714,7 +718,7 @@ std::cout <<"leap year and invalid date tests passed. \n";
         assert(first.processPayment() == false);   //cash Payments version
         assert(second.processPayment() == true);   //card Payments version
 
-        cout << "Polymorphism tests passed" << endl;
+        cout << "polymorphism tests passed" << endl;
     }
     //////////////////////////////// END POLYMORPHISM TESTING ////////////////////////////////
 }
